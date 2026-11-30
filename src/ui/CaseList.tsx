@@ -3,6 +3,7 @@ import type { NeedId } from '../core/extract';
 import { formatAge, formatPhone, formatTime, headline, LEVEL_LABEL, NEED_LABEL, whatsappUpdate } from '../core/report';
 import { STALE_HOURS, VIRAL_REPORTERS, type Case, type Flag, type Status } from '../core/triage';
 import { useCopy } from './useCopy';
+import { CaseIcons, DepthGauge, NeedIcon } from './Visuals';
 
 interface Props {
   cases: Case[];
@@ -47,6 +48,7 @@ export function CaseList(p: Props) {
       <div className="filters" role="group" aria-label="Filter by need">
         {NEED_ORDER.map((n) => (
           <button key={n} className={`chip ${p.needs.includes(n) ? 'chip-on' : ''}`} aria-pressed={p.needs.includes(n)} onClick={() => toggleNeed(n)}>
+            <NeedIcon need={n} size={16} />
             {NEED_LABEL[n]}
           </button>
         ))}
@@ -79,10 +81,14 @@ function CaseRow({ c, asOf, sample, onMark, marked }: { c: Case } & Props) {
   return (
     <li className={`case lvl-${c.level} st-${c.status}`}>
       <div className="case-main">
+        <DepthGauge level={c.water} />
         <button className="case-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           <span className="case-id mono">{c.id}</span>
           <span className={`level level-${c.level}`}>{c.status === 'open' ? LEVEL_LABEL[c.level] : c.status === 'resolved' ? 'Reached' : 'Unreachable'}</span>
-          <span className="case-headline">{headline(c)}</span>
+          <span className="case-headline">
+            <CaseIcons c={c} />
+            {headline(c)}
+          </span>
           <span className="case-where">{where}</span>
         </button>
         <div className="case-side">

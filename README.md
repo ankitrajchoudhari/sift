@@ -51,6 +51,14 @@ npm run sample   # write public/sample-chat.txt (also runs before dev and build)
 
 Sift sorts messages; it does not verify them. Call before you dispatch. A message with no number and no place cannot be acted on, and Sift says so instead of guessing.
 
+## Design notes
+
+- **Type:** Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, made by the Braille Institute for low-vision readers. Volunteers read phone numbers off this screen at night, often tired and on a phone, so 0 and O, 1 and l must never be confused. Tamil text uses Noto Sans Tamil.
+- **Depth gauge:** each request carries a small figure with the reported water level drawn on it, like the flood-depth marks painted on Chennai walls after 2015. Chest-deep reads at a glance in a long list.
+- **Icons:** who is at risk (elderly, infant, pregnant, disabled) comes first, then what they need. Rescue is a lifebuoy because a boat is hard to recognise at 20 px.
+
 ## License
 
 MIT
+
+3D icons in `public/img` are from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT License.
