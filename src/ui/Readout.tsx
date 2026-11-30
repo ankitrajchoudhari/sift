@@ -21,38 +21,38 @@ export function Readout({ chat, stats, cases, onClose }: Props) {
       <div className="topbar-row">
         <Logo />
         <div className="file">
-          <span className="file-name">{chat.name}</span>
-          {chat.sample && <span className="badge badge-sample">Sample chat: names and numbers are made up</span>}
-          <span className="file-meta">{span}</span>
+          <span className="file-name" title={span}>
+            {chat.name.replace(/\s*\(sample\)$/, '')}
+          </span>
+          {chat.sample && (
+            <span className="badge badge-sample" title="Sample chat: names and numbers are made up">
+              Sample data
+            </span>
+          )}
         </div>
         <span className="local-note" title="Sift runs entirely in this browser tab">
-          Read in this browser. Nothing uploaded.
+          Nothing uploaded
         </span>
         <button className="btn btn-quiet" onClick={onClose}>
-          Open another chat
+          New chat
         </button>
       </div>
-      <p className="pipeline mono" aria-label="What Sift did">
-        <span>
-          <b>{stats.messages}</b> messages
-        </span>
-        <span className="arrow">→</span>
-        <span>
-          <b>{stats.requestMessages}</b> asked for help
-        </span>
-        <span className="arrow">→</span>
-        <span>
-          <b>{cases.length}</b> households
-        </span>
-        <span className="pipe-detail">
-          {stats.duplicatesMerged} repeat forwards merged, {resolved} reached, {open.length} still open
-          {critical > 0 && (
-            <>
-              , <span className="crit-text">{critical} critical</span>
-            </>
-          )}
-        </span>
-      </p>
+      <dl className="stats" aria-label="What Sift did">
+        <Stat n={open.length} label="still open" />
+        <Stat n={critical} label="critical" tone="crit" />
+        <Stat n={resolved} label="reached" tone="ok" />
+        <Stat n={stats.duplicatesMerged} label="forwards merged" wide />
+        <Stat n={stats.messages} label="messages read" wide />
+      </dl>
     </header>
+  );
+}
+
+function Stat({ n, label, tone, wide }: { n: number; label: string; tone?: 'crit' | 'ok'; wide?: boolean }) {
+  return (
+    <div className={`stat ${tone ? 'stat-' + tone : ''} ${wide ? 'stat-wide' : ''}`}>
+      <dt>{label}</dt>
+      <dd>{n}</dd>
+    </div>
   );
 }

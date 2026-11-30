@@ -203,23 +203,25 @@ function BeforeAfter() {
       <div className="ba-card case lvl-critical">
         <div className="case-main">
           <DepthGauge level={4} />
-          <div className="ba-card-body">
-            <span className="case-id mono">R001</span>
-            <span className="level level-critical">Critical</span>
-            <span className="case-headline">
+          <div className="case-toggle">
+            <span className="case-top">
+              <span className="level level-critical">Critical</span>
+              <span className="case-id mono">R001</span>
+              <span className="case-age">12 forwards</span>
+            </span>
+            <span className="case-title">Dialysis patient</span>
+            <span className="case-tags">
               <span className="case-icons">
                 <Icon name="ring_buoy" label="Boat / rescue" />
                 <Icon name="pill" label="Medical" />
               </span>
-              Dialysis patient · 3 people · chest-deep · needs boat
+              <span className="tag">3 people</span>
+              <span className="tag">chest-deep</span>
             </span>
             <span className="case-where">No. 12, Ram Nagar 5th Street, Velachery</span>
           </div>
-          <div className="case-side">
-            <span className="phone mono">90000 10037</span>
-            <span className="seen mono">12× by 10</span>
-          </div>
         </div>
+        <div className="ba-call mono">90000 10037</div>
       </div>
     </figure>
   );

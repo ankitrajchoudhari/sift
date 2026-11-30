@@ -41,6 +41,8 @@ export function CaseIcons({ c }: { c: Case }) {
   );
 }
 
+export const DEPTH_SHORT = ['', 'ankle-deep', 'knee-deep', 'waist-deep', 'chest-deep', 'on the roof'];
+
 const DEPTH = ['Water level not mentioned', 'Ankle-deep', 'Knee-deep', 'Waist-deep', 'Chest-deep', 'Neck-deep or on the roof'];
 /** How far up a standing adult the water reaches, as a share of the gauge height. */
 const FILL = [0, 0.1, 0.27, 0.48, 0.68, 0.9];

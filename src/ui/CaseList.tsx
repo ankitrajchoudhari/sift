@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import type { NeedId } from '../core/extract';
-import { formatAge, formatPhone, formatTime, headline, LEVEL_LABEL, NEED_LABEL, whatsappUpdate } from '../core/report';
+import { criticalLabel, formatAge, formatPhone, formatTime, LEVEL_LABEL, NEED_LABEL, VULNERABLE_LABEL, whatsappUpdate } from '../core/report';
 import { STALE_HOURS, VIRAL_REPORTERS, type Case, type Flag, type Status } from '../core/triage';
 import { useCopy } from './useCopy';
-import { CaseIcons, DepthGauge, NeedIcon } from './Visuals';
+import { CaseIcons, DEPTH_SHORT, DepthGauge, NeedIcon } from './Visuals';
 
 interface Props {
   cases: Case[];
@@ -23,6 +23,7 @@ interface Props {
 
 const NEED_ORDER: NeedId[] = ['rescue', 'medical', 'water', 'food', 'milk', 'shelter', 'power'];
 
+/** Full explanation, shown on hover and read by screen readers. */
 const FLAG_TEXT: Record<Flag, (c: Case) => string> = {
   'no-phone': () => 'No number to call',
   'no-area': () => 'Area not mentioned',
@@ -31,6 +32,35 @@ const FLAG_TEXT: Record<Flag, (c: Case) => string> = {
   'asked-again': () => 'Asked again after being marked rescued',
   'unreachable-reported': () => 'Someone could not get through on this number',
 };
+
+/** What fits on the card. */
+const FLAG_SHORT: Record<Flag, (c: Case) => string> = {
+  'no-phone': () => 'No number',
+  'no-area': () => 'No area',
+  stale: () => `Silent ${STALE_HOURS}h+`,
+  viral: (c) => `Viral: ${c.reporters} shared`,
+  'asked-again': () => 'Asked again',
+  'unreachable-reported': () => 'Line unreachable',
+};
+
+/** The one thing a dispatcher must hear first. */
+function caseTitle(c: Case): string {
+  if (c.critical.length) return criticalLabel(c.critical[0]);
+  if (c.vulnerable.length) return VULNERABLE_LABEL[c.vulnerable[0]];
+  if (c.people) return `${c.people} people`;
+  if (c.families) return `${c.families} families`;
+  if (c.needs.length) return NEED_LABEL[c.needs[0]];
+  return 'Help requested';
+}
+
+/** Short facts after the title, never repeating it. */
+function caseTags(c: Case, title: string): string[] {
+  const tags = [...new Set(c.critical.map(criticalLabel))].filter((t) => t !== title).slice(0, 1);
+  if (c.people && title !== `${c.people} people`) tags.push(`${c.people} people`);
+  else if (!c.people && c.families && title !== `${c.families} families`) tags.push(`${c.families} families`);
+  if (c.water) tags.push(DEPTH_SHORT[c.water]);
+  return tags;
+}
 
 export function CaseList(p: Props) {
   const toggleNeed = (n: NeedId) => p.onNeeds(p.needs.includes(n) ? p.needs.filter((x) => x !== n) : [...p.needs, n]);
@@ -77,45 +107,54 @@ function CaseRow({ c, asOf, sample, onMark, marked }: { c: Case } & Props) {
   const age = asOf !== null ? formatAge(asOf - c.lastSeen) : '';
   const streetHasArea = c.street && c.area && c.street.toLowerCase().includes(c.area.toLowerCase());
   const where = [c.street, streetHasArea ? null : c.area].filter(Boolean).join(', ') || 'Location not given';
+  const title = caseTitle(c);
+  const tags = caseTags(c, title);
 
   return (
     <li className={`case lvl-${c.level} st-${c.status}`}>
       <div className="case-main">
         <DepthGauge level={c.water} />
         <button className="case-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <span className="case-id mono">{c.id}</span>
-          <span className={`level level-${c.level}`}>{c.status === 'open' ? LEVEL_LABEL[c.level] : c.status === 'resolved' ? 'Reached' : 'Unreachable'}</span>
-          <span className="case-headline">
+          <span className="case-top">
+            <span className={`level level-${c.level}`}>{c.status === 'open' ? LEVEL_LABEL[c.level] : c.status === 'resolved' ? 'Reached' : 'Unreachable'}</span>
+            <span className="case-id mono">{c.id}</span>
+            <span className="case-age">{age} ago</span>
+          </span>
+          <span className="case-title">{title}</span>
+          <span className="case-tags">
             <CaseIcons c={c} />
-            {headline(c)}
+            {tags.map((t) => (
+              <span key={t} className="tag">
+                {t}
+              </span>
+            ))}
           </span>
           <span className="case-where">{where}</span>
         </button>
         <div className="case-side">
-          <div className="phones">
-            {c.phones.length === 0 && <span className="muted">No number</span>}
-            {c.phones.map((ph) =>
-              sample ? (
-                <span key={ph} className="phone mono" title="Sample numbers are made up and cannot be dialled">
-                  {formatPhone(ph)}
-                </span>
-              ) : (
-                <a key={ph} className="phone mono" href={`tel:${ph.startsWith('044') ? ph : '+91' + ph}`}>
-                  {formatPhone(ph)}
-                </a>
-              ),
-            )}
-          </div>
-          <span className="seen mono">
-            {c.sources.length > 1 ? `${c.sources.length}× by ${c.reporters}` : 'once'} · {age} ago
-          </span>
+          {c.phones.length === 0 && <span className="muted">No number</span>}
+          {c.phones.map((ph) =>
+            sample ? (
+              <span key={ph} className="phone mono" title="Sample numbers are made up and cannot be dialled">
+                <PhoneGlyph />
+                {formatPhone(ph)}
+              </span>
+            ) : (
+              <a key={ph} className="phone mono" href={`tel:${ph.startsWith('044') ? ph : '+91' + ph}`}>
+                <PhoneGlyph />
+                {formatPhone(ph)}
+              </a>
+            ),
+          )}
+          {c.sources.length > 1 && <span className="seen">{c.sources.length}× in chat</span>}
         </div>
       </div>
       {c.flags.length > 0 && (
         <ul className="flags">
           {c.flags.map((f) => (
-            <li key={f} className={`flag flag-${f}`}>
-              {FLAG_TEXT[f](c)}
+            <li key={f} className={`flag flag-${f}`} title={FLAG_TEXT[f](c)}>
+              {FLAG_SHORT[f](c)}
+              <span className="sr-only">: {FLAG_TEXT[f](c)}</span>
             </li>
           ))}
         </ul>
@@ -192,6 +231,14 @@ function CaseRow({ c, asOf, sample, onMark, marked }: { c: Case } & Props) {
         </div>
       )}
     </li>
+  );
+}
+
+function PhoneGlyph() {
+  return (
+    <svg className="phone-glyph" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z" />
+    </svg>
   );
 }
 
