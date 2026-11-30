@@ -123,7 +123,8 @@ export function levelFor(score: number): Level {
 
 function scoreCase(c: Case): void {
   const reasons: Reason[] = [];
-  if (c.critical.length) reasons.push({ label: `Critical medical need: ${c.critical.slice(0, 2).join(', ')}`, points: 40 });
+  // 50 on its own reaches High: a dialysis, oxygen or labour case is never ranked below that.
+  if (c.critical.length) reasons.push({ label: `Critical medical need: ${c.critical.slice(0, 2).join(', ')}`, points: 50 });
   else if (c.needs.includes('medical')) reasons.push({ label: 'Needs medicine or a doctor', points: 12 });
   if (c.water) reasons.push({ label: WATER_LABEL[c.water], points: WATER_POINTS[c.water] });
   let vulnerable = 0;
