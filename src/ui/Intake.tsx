@@ -64,20 +64,19 @@ export function Intake({ onLoad }: { onLoad: (chat: LoadedChat) => void }) {
       <section className="hero">
         <header className="intake-head">
           <Logo />
-          <span className="intake-tag">for flood-relief volunteers</span>
           <a className="intake-src" href="https://github.com/ankitrajchoudhari/sift" target="_blank" rel="noreferrer">
-            Source on GitHub
+            GitHub
           </a>
         </header>
 
         <div className="hero-grid">
           <div className="hero-copy">
-            <h1>Turn a relief group's WhatsApp chaos into one rescue list.</h1>
-            <p className="lede">
-              During a flood the same SOS is forwarded dozens of times, people rescued hours ago are still being shared, and the family on
-              a roof gets lost under "stay safe all". Drop the group's chat export here. Sift merges the forwards, notices who was already
-              reached, and lists every household that still needs help, most urgent first.
-            </p>
+            <h1>
+              WhatsApp chaos in.
+              <br />
+              <span className="h1-out">One rescue list out.</span>
+            </h1>
+            <p className="lede">Drop a flood-relief group's chat. Sift merges the forwards and puts the most urgent family first.</p>
 
             <div
               className={`drop ${over ? 'drop-over' : ''}`}
@@ -88,13 +87,12 @@ export function Intake({ onLoad }: { onLoad: (chat: LoadedChat) => void }) {
               onDragLeave={() => setOver(false)}
               onDrop={drop}
             >
-              <p className="drop-title">Drop the exported chat (.txt) here</p>
               <div className="drop-actions">
-                <button className="btn btn-primary" onClick={() => input.current?.click()} disabled={busy}>
-                  Choose chat file
+                <button className="btn btn-primary btn-big" onClick={() => input.current?.click()} disabled={busy}>
+                  Drop or choose a chat
                 </button>
-                <button className="btn" onClick={sample} disabled={busy}>
-                  Try a sample flood chat
+                <button className="btn btn-big" onClick={sample} disabled={busy}>
+                  Try a sample
                 </button>
               </div>
               <input ref={input} type="file" accept=".txt,text/plain" hidden onChange={(e) => void take(e.target.files?.[0])} />
@@ -105,53 +103,73 @@ export function Intake({ onLoad }: { onLoad: (chat: LoadedChat) => void }) {
               )}
               <p className="drop-note">
                 <Icon name="locked" label="" size={16} />
-                Read inside this tab. Sift has no server, and the page's security policy blocks it from sending your chat anywhere.
+                Stays in this browser. Nothing is uploaded.
               </p>
+              <details className="how">
+                <summary>How do I export a WhatsApp chat?</summary>
+                <p>
+                  <b>Android:</b> group ⋮ › More › Export chat › Without media.
+                </p>
+                <p>
+                  <b>iPhone:</b> group name › Export Chat › Without Media. Use the _chat.txt inside the .zip.
+                </p>
+              </details>
             </div>
           </div>
 
-          <BeforeAfter />
+          <div className="stickers" aria-label="Sift understands Tamil, English and Tanglish">
+            <Sticker text="படகு தேவை" meaning="boat needed" tone="yellow" lang="ta" className="s1" />
+            <Sticker text="maatikittom" meaning="we're stuck" tone="ink" lang="en" className="s2" />
+            <Sticker text="குடிநீர்" meaning="drinking water" tone="blue" lang="ta" className="s3" />
+            <Sticker text="மொட்டை மாடி" meaning="on the terrace" tone="red" lang="ta" className="s4" />
+            <p className="stickers-note">Tamil, English and Tanglish, read the way people actually type.</p>
+          </div>
         </div>
       </section>
 
-      <section className="intake-help">
-        <div className="help-col">
-          <Icon name="mobile_phone" label="" size={40} />
-          <h2>Export the group chat</h2>
-          <dl className="how">
-            <dt>Android</dt>
-            <dd>Open the group, tap ⋮ › More › Export chat › Without media. Send the .txt to the device you use for Sift.</dd>
-            <dt>iPhone</dt>
-            <dd>Open the group, tap its name › Export Chat › Without Media. If you get a .zip, open it and use _chat.txt.</dd>
-          </dl>
-        </div>
-        <div className="help-col">
-          <Icon name="speech_balloon" label="" size={40} />
-          <h2>What Sift reads</h2>
-          <ul className="reads">
-            <li>English, Tamil and Tanglish: "maatikittom", "paal venum", "படகு தேவை"</li>
-            <li>Phone numbers in any spelling, Chennai localities and street names</li>
-            <li>Boat, medicine, dialysis, oxygen, food, drinking water, milk, shelter</li>
-            <li>Elderly people, infants, pregnant women, bedridden people</li>
-            <li>Water level, from ankle-deep to "on the terrace"</li>
-            <li>Replies like "rescued", "reached, safe now" or "switched off"</li>
-          </ul>
-        </div>
-        <div className="help-col">
-          <Icon name="printer" label="" size={40} />
-          <h2>What you hand to rescue teams</h2>
-          <ul className="reads">
-            <li>A ranked list with the reason behind every score, so you can overrule it</li>
-            <li>A ready-to-paste WhatsApp update for the group, most urgent first</li>
-            <li>A printed call sheet with tick boxes, for when phones die</li>
-            <li>A CSV for the control room, and the offers of boats, food and transport</li>
-          </ul>
-        </div>
+      <section className="proof">
+        <h2 className="proof-title">
+          12 forwards. <span>One family.</span>
+        </h2>
+        <BeforeAfter />
       </section>
 
-      <footer className="intake-foot">
-        Sift sorts messages; it does not verify them. Call before you dispatch. MIT licensed. 3D icons: Fluent Emoji by Microsoft (MIT).
-      </footer>
+      <section className="tiles">
+        <Tile icon="ring_buoy" title="Most urgent first" line="Every rank shows its reasons." />
+        <Tile icon="speech_balloon" title="Post back to the group" line="One tap WhatsApp update." />
+        <Tile icon="printer" title="Print a call sheet" line="Still works when phones die." />
+      </section>
+
+      <footer className="intake-foot">Sift sorts messages; it does not verify them. Call before you dispatch. MIT licensed. Icons: Fluent Emoji (Microsoft, MIT).</footer>
+    </div>
+  );
+}
+
+type Tone = 'yellow' | 'ink' | 'blue' | 'red';
+
+/** A die-cut sticker: white cut line, dark outline, coloured letters, and the meaning written underneath by hand. */
+function Sticker({ text, meaning, tone, lang, className }: { text: string; meaning: string; tone: Tone; lang: 'ta' | 'en'; className: string }) {
+  return (
+    <figure className={`sticker sticker-${tone} sticker-${lang} ${className}`}>
+      <span className="st-word" lang={lang === 'ta' ? 'ta' : 'en-IN'} aria-hidden="true">
+        <span className="st-cut">{text}</span>
+        <span className="st-line">{text}</span>
+        <span className="st-fill">{text}</span>
+      </span>
+      <figcaption className="st-meaning">
+        <span className="sr-only">{text} means </span>
+        {meaning}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Tile({ icon, title, line }: { icon: string; title: string; line: string }) {
+  return (
+    <div className="tile">
+      <Icon name={icon} label="" size={52} />
+      <h3>{title}</h3>
+      <p>{line}</p>
     </div>
   );
 }
@@ -179,7 +197,7 @@ function BeforeAfter() {
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M12 3v15m0 0-6-6m6 6 6-6" />
         </svg>
-        Sift merges them into one household
+        Sift
       </figcaption>
 
       <div className="ba-card case lvl-critical">
