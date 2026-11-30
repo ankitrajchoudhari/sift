@@ -43,7 +43,7 @@ Places that are not in the built-in list (an apartment block, a village) can be 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 27 tests
+npm test         # 28 tests
 npm run sample   # write public/sample-chat.txt (also runs before dev and build)
 ```
 
