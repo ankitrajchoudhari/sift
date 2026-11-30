@@ -221,3 +221,10 @@ describe('street hints', () => {
     expect(extract('Perumbakkam TNUHDB Block 34 la 40 families 9840012345', areas).street).toBe('Perumbakkam TNUHDB Block 34');
   });
 });
+
+describe('ranking', () => {
+  it('never ranks a critical medical need below High', () => {
+    const t = triage('01/12/26, 7:31 pm - A: Adyar dialysis patient, ambulance needed 9840012399');
+    expect(['high', 'critical']).toContain(t.cases[0].level);
+  });
+});
